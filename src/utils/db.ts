@@ -403,7 +403,7 @@ export async function getUniquePlayersUseCase({
   params: SearchParams;
 }): Promise<UniquePlayer[]> {
   try {
-    const OWN_ENTRY_ID = 2937637;
+    const OWN_ENTRY_ID = 1666144;
 
     const eventResults = await Promise.all(
       managers.map((manager) =>

@@ -14,7 +14,7 @@ export default async function PlayersPage(props: PageProps<"/">) {
   const {
     standings: { results: managers },
   } = await getClassicLeague({
-    leagueId: Number(186557),
+    leagueId: Number(133651),
     page: 1,
     newEntries: 1,
     phase: 1,
