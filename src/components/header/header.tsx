@@ -1,10 +1,10 @@
-import HeaderMenu from "@/components/header-menu";
+import HeaderMenu from "@/components/header/header-menu";
+import ThemeToggle from "@/components/header/theme-toggle";
 import UniquePlayerFilterClub from "@/components/player/filters/unique-player-filter-club";
 import UniquePlayerFilterOwn from "@/components/player/filters/unique-player-filter-own";
 import UniquePlayerSearch from "@/components/player/filters/unique-player-search";
 import UniquePlayerSort from "@/components/player/filters/unique-player-sort";
 import RefreshCacheButton from "@/components/refresh-cache-button";
-import ThemeToggle from "@/components/theme-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/libs/shadcn/utils";
 import { Suspense } from "react";
