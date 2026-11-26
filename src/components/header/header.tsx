@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/libs/shadcn/utils";
 import { Suspense } from "react";
 
-const Header = () => {
+const Header = ({ showPlayerControls = false }: { showPlayerControls?: boolean }) => {
   return (
     <div
       className={cn(
@@ -18,25 +18,34 @@ const Header = () => {
         "",
       )}
     >
-      <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+      <div
+        className={cn(
+          "gap-2",
+          showPlayerControls ? "grid grid-cols-1 lg:grid-cols-2" : "flex",
+        )}
+      >
         <div className="place-self-start flex justify-between w-full gap-2 lg:justify-start">
           <Suspense fallback={<div className="h-10" />}>
             <div className="flex gap-2">
               <RefreshCacheButton />
               <ThemeToggle />
             </div>
-            <div className="flex gap-2">
-              <UniquePlayerFilterOwn />
-              <UniquePlayerFilterClub />
-            </div>
+            {showPlayerControls && (
+              <div className="flex gap-2">
+                <UniquePlayerFilterOwn />
+                <UniquePlayerFilterClub />
+              </div>
+            )}
           </Suspense>
         </div>
-        <div className="w-full max-w-lg grid grid-cols-8 gap-2 place-self-end">
-          <Suspense fallback={<Skeleton className="w-full h-9 col-end-5" />}>
-            <UniquePlayerSearch />
-            <UniquePlayerSort />
-          </Suspense>
-        </div>
+        {showPlayerControls && (
+          <div className="w-full max-w-lg grid grid-cols-8 gap-2 place-self-end">
+            <Suspense fallback={<Skeleton className="w-full h-9 col-end-5" />}>
+              <UniquePlayerSearch />
+              <UniquePlayerSort />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       <HeaderMenu />

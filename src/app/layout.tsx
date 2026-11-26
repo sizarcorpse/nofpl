@@ -1,4 +1,3 @@
-import Header from "@/components/header/header";
 import { ThemeProvider } from "@/components/theme-provider";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -22,11 +21,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({
-  players,
-  teams,
+  children,
 }: Readonly<{
-  players: React.ReactNode;
-  teams: React.ReactNode;
+  children: React.ReactNode;
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -42,9 +39,7 @@ export default function RootLayout({
           >
             <div className="flex min-h-screen items-stretch justify-stretch bg-background">
               <main className="flex min-h-screen min-w-full flex-col items-center justify-stretch py-32 px-4 gap-4 sm:px-8 sm:gap-8">
-                <Header />
-                {players}
-                {teams}
+                {children}
               </main>
             </div>
           </ThemeProvider>

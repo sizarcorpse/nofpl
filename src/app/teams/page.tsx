@@ -5,7 +5,7 @@ import {
 } from "@/features/fpl/use-cases/manager";
 import { getTeamUseCase } from "@/features/fpl/use-cases/team";
 
-export default async function TeamsPage(props: PageProps<"/">) {
+export default async function TeamsPage() {
   const { id: currentEventId } = await getCurrentEventUseCase();
 
   const managers = await getLeagueManagersUseCase({

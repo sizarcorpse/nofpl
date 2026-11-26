@@ -7,7 +7,7 @@ import {
 import { getUniquePlayersUseCase } from "@/features/fpl/use-cases/player";
 import { searchParamsCache } from "@/utils/parser";
 
-export default async function PlayersPage(props: PageProps<"/">) {
+export default async function PlayersPage(props: PageProps<"/players">) {
   const params = await searchParamsCache.parse(props.searchParams);
 
   const { id: currentEventId } = await getCurrentEventUseCase();
