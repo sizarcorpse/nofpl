@@ -1,36 +1,6 @@
+import { ManagerMetric } from "@/components/manager/manager-card/manager-metric";
+import { Badge } from "@/components/ui/badge";
 import type { LeagueEntryEventHistory, TeamPlayer } from "@/utils/type";
-import {
-  LayoutGrid,
-  Trophy,
-  Users,
-  Wallet,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
-
-function ManagerMetric({
-  icon: Icon,
-  value,
-  label,
-}: {
-  icon: LucideIcon;
-  value: string;
-  label: string;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col rounded-[13px] bg-fpl-chip-background px-2 py-2 text-fpl-chip-foreground">
-      <Icon
-        aria-hidden="true"
-        className="mb-1.5 size-3.5 text-fpl-lime"
-        strokeWidth={2}
-      />
-      <span className="truncate text-base font-bold leading-5">{value}</span>
-      <span className="mt-0.5 truncate text-[8px] font-semibold tracking-[0.11em] text-fpl-chip-muted">
-        {label}
-      </span>
-    </div>
-  );
-}
 
 function getFormation(players: TeamPlayer[]): string {
   const starters = players.filter((player) => player.pick.position <= 11);
@@ -64,70 +34,68 @@ export function ManagerOverview({
   manager: LeagueEntryEventHistory;
   players: TeamPlayer[];
 }) {
-  const [firstName, ...remainingName] = manager.player_name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  const lastName = remainingName.length
-    ? remainingName.join(" ")
-    : firstName || "Manager";
-  const givenName = remainingName.length ? firstName : "";
-
   const metrics = [
     {
-      icon: Trophy,
       value: manager.entry_event_history_total_points.toString(),
       label: "POINTS",
     },
     {
-      icon: Zap,
       value: manager.entry_event_history_points.toString(),
       label: "GWP",
     },
     {
-      icon: Wallet,
       value: `£${(manager.value / 10).toFixed(1)}`,
       label: "VALUE",
     },
-    { icon: LayoutGrid, value: getFormation(players), label: "SHAPE" },
+    { value: getFormation(players), label: "SHAPE" },
     {
-      icon: Users,
       value: `${getAverageOwnership(players)}%`,
       label: "AVG OWN",
     },
   ];
 
   return (
-    <section className="rounded-[22px] bg-fpl-lime p-4 text-fpl-hero-foreground">
-      <div className="flex items-stretch justify-between gap-3">
+    <section
+      aria-label="Manager overview"
+      className="rounded-[20px] border border-border/70 p-[14px] text-card-foreground "
+      style={{
+        background:
+          "radial-gradient(ellipse at 100% 0%, rgb(143 92 205 / 0.11), transparent 50%), var(--fpl-card)",
+      }}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[8px] font-extrabold uppercase tracking-[0.14em] text-primary">
+          Manager · Latest gameweek
+        </span>
+        <span className="shrink-0 text-[8px] font-extrabold tracking-[0.1em] text-muted-foreground">
+          26/27 SEASON
+        </span>
+      </div>
+
+      <div className="mt-3 mb-[13px] grid grid-cols-[minmax(0,1fr)_88px] items-center gap-[10px]">
         <div className="min-w-0 flex-1 self-center">
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.16em]">
-            Manager · Gameweek {manager.event}
-          </p>
-          {givenName && (
-            <p className="mt-4 truncate text-[19px] font-medium leading-6">
-              {givenName}
-            </p>
-          )}
-          <h2 className="break-words text-[clamp(2.5rem,12vw,3.375rem)] font-bold uppercase leading-[0.95] tracking-[-0.035em]">
-            {lastName}
-          </h2>
-          <p className="mt-3 inline-flex max-w-full rounded-full bg-fpl-chip-background px-3 py-1.5 text-[11px] font-bold text-fpl-lime">
-            <span className="truncate">{manager.entry_name}</span>
-          </p>
+          <h1 className="truncate text-[20px] font-[760] leading-[1.08] tracking-[-0.055em]">
+            {manager.player_name || "Manager"}
+          </h1>
+          <Badge className="mt-[7px] min-h-[23px] max-w-full truncate rounded-full border-primary/30 bg-primary/10 px-[10px] py-1 text-[9px] font-extrabold tracking-[-0.01em] text-primary">
+            {manager.entry_name}
+          </Badge>
         </div>
 
-        <div className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[18px] bg-fpl-chip-background text-fpl-chip-foreground">
-          <span className="text-[40px] font-bold leading-[1.05] tracking-[-0.04em] text-fpl-lime">
+        <div className="flex min-h-[110px] w-[88px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[17px] border border-primary/15 bg-muted text-card-foreground">
+          <span className="text-[34px] font-black leading-none tracking-[-0.07em] text-primary">
             #{manager.league_entry_rank}
           </span>
-          <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-fpl-chip-muted">
+          <span className="text-[8px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
             League rank
           </span>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-5 gap-1.5">
+      <div
+        aria-label="Manager gameweek statistics"
+        className="grid grid-cols-5 gap-[5px]"
+      >
         {metrics.map((metric) => (
           <ManagerMetric key={metric.label} {...metric} />
         ))}

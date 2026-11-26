@@ -1,8 +1,7 @@
-"use client";
-
 import { ManagerCaptaincy } from "@/components/manager/manager-card/manager-captaincy";
 import { ManagerOverview } from "@/components/manager/manager-card/manager-overview";
 import { ManagerSquad } from "@/components/manager/manager-card/manager-squad";
+import { ManagerSquadHeading } from "@/components/manager/manager-card/manager-squad-heading";
 import { Card } from "@/components/ui/card";
 import type { Team } from "@/utils/type";
 
@@ -11,14 +10,13 @@ export default function Manager({ team }: { team: Team }) {
 
   return (
     <Card
-      className="relative w-full gap-4 rounded-[28px] border-fpl-line bg-fpl-card p-5 text-fpl-ink"
-      style={{
-        boxShadow:
-          "0 1px 0 var(--fpl-line), 0 24px 60px -30px var(--fpl-shadow)",
-      }}
+      role="article"
+      aria-label={`${manager.entry_name} manager squad`}
+      className="relative mx-auto w-full max-w-sm gap-0 overflow-hidden rounded-[32px] border-border px-[12px] pb-6 py-[12px] font-sans text-card-foreground"
     >
       <ManagerOverview manager={manager} players={players} />
       <ManagerCaptaincy players={players} />
+      <ManagerSquadHeading event={manager.event} players={players} />
       <ManagerSquad players={players} />
     </Card>
   );

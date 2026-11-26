@@ -33,7 +33,7 @@ export function UniquePlayerDetails({
     <Tabs defaultValue="overview" className="mt-3 gap-3">
       <TabsList
         aria-label="Player card sections"
-        className="sticky top-2 z-[5] grid h-auto w-full grid-cols-4 gap-[3px] rounded-[14px] border border-border bg-muted/90 p-1 shadow-sm backdrop-blur"
+        className="grid h-auto w-full grid-cols-4 gap-[3px] rounded-[14px] border border-border bg-muted/90 p-1 shadow-sm backdrop-blur"
       >
         <TabsTrigger
           value="overview"

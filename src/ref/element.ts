@@ -112,4 +112,8 @@ const e =  {
   starts_per_90: 1.02,
   clean_sheets_per_90: 0.65,
   defensive_contribution_per_90: 0
-}
+}      
+// style={{
+//         background:
+//           "radial-gradient(ellipse at 100% 0%, rgb(143 92 205 / 0.11), transparent 50%), var(--fpl-card)",
+//       }}

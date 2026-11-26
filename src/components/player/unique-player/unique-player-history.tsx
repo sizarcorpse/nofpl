@@ -216,12 +216,6 @@ export function UniquePlayerHistory({
           No completed matches to show.
         </Card>
       )}
-
-      {!compact && history.length > 0 && (
-        <p className="mt-[7px] px-[2px] text-right text-[10px] text-muted-foreground">
-          Swipe horizontally to see all match metrics.
-        </p>
-      )}
     </section>
   );
 }

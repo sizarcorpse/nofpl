@@ -38,6 +38,7 @@ export function UniquePlayerProfile({
     <section
       aria-labelledby={`player-name-${player.id}`}
       className="grid min-h-[146px] grid-cols-[96px_minmax(0,1fr)_66px] items-center gap-[9px] overflow-hidden rounded-[20px] border border-border bg-muted/40 pb-[11px] pl-2 pr-[11px] pt-[10px]"
+      style={{ background: team.gradient }}
     >
       <div className="relative -mb-[11px] h-[125px] w-[96px] self-end overflow-hidden rounded-t-[15px]">
         <Image

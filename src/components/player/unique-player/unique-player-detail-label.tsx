@@ -10,7 +10,7 @@ export function UniquePlayerDetailLabel({
       <span className="truncate text-[8px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
         {subtitle}
       </span>
-      <span className="truncate text-[15px] font-bold leading-5 tracking-[-0.04em] text-foreground">
+      <span className="truncate text-sm font-bold leading-5 tracking-[-0.04em] text-foreground">
         {title}
       </span>
     </div>

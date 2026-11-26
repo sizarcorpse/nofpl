@@ -4,6 +4,7 @@ import { UniquePlayerDetails } from "@/components/player/unique-player/unique-pl
 import { UniquePlayerOverview } from "@/components/player/unique-player/unique-player-overview";
 import { UniquePlayerProfile } from "@/components/player/unique-player/unique-player-profile";
 import { Card, CardContent } from "@/components/ui/card";
+import { TEAMS } from "@/utils/data";
 import type { UniquePlayer as UniquePlayerData } from "@/utils/type";
 
 export default function UniquePlayer({

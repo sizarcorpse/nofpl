@@ -13,7 +13,7 @@ const Header = () => {
   return (
     <div
       className={cn(
-        "w-full max-w-96 lg:max-w-full",
+        "w-full max-w-384",
         "gap-2 flex flex-col items-stretch justify-stretch",
         "",
       )}
