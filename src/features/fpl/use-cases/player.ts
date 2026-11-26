@@ -16,6 +16,7 @@ import type {
 } from "@/utils/type";
 
 const OWN_ENTRY_ID = 1666144;
+type HistoryCount = number | "all";
 
 export async function getElementSummaryUseCase({
   elementIds,
@@ -24,7 +25,7 @@ export async function getElementSummaryUseCase({
 }: {
   elementIds: number[];
   fixturesCount?: number;
-  historyCount?: number;
+  historyCount?: HistoryCount;
 }): Promise<ElementSummary[]> {
   const summaries = await Promise.all(
     elementIds.map((elementId) => getElementSummary({ elementId }))
@@ -36,7 +37,9 @@ export async function getElementSummaryUseCase({
         ? summary.fixtures.slice(0, fixturesCount)
         : summary.fixtures;
     const history =
-      historyCount && summary.history.length > historyCount
+      typeof historyCount === "number" &&
+      historyCount > 0 &&
+      summary.history.length > historyCount
         ? summary.history.slice(-historyCount)
         : summary.history;
 
@@ -251,7 +254,7 @@ export async function getUniquePlayersUseCase({
 }: {
   eventId: number;
   managers: LeagueEntry[];
-  historyCount?: number;
+  historyCount?: HistoryCount;
   fixturesCount?: number;
   params: SearchParams;
 }): Promise<UniquePlayer[]> {

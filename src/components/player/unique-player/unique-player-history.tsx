@@ -1,74 +1,24 @@
 import { UniquePlayerDetailLabel } from "@/components/player/unique-player/unique-player-detail-label";
-import {
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { UniquePlayerTeamCrest } from "@/components/player/unique-player/unique-player-team-crest";
+import { Card } from "@/components/ui/card";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/libs/shadcn/utils";
 import { TEAMS } from "@/utils/data";
 import type { ElementSummaryFixture } from "@/utils/type";
 
-function MatchLogChart({ history }: { history: ElementSummaryFixture[] }) {
-  if (!history.length) {
-    return (
-      <span className="flex h-19.5 items-center justify-center text-xs text-fpl-muted">
-        —
-      </span>
-    );
-  }
-
-  const chronologicalHistory = [...history].reverse();
-  const maxMagnitude = Math.max(
-    1,
-    ...chronologicalHistory.map((fixture) => Math.abs(fixture.total_points)),
-  );
+export function UniquePlayerHistory({
+  history,
+  compact = false,
+}: {
+  history: ElementSummaryFixture[];
+  compact?: boolean;
+}) {
   const maxPoints = Math.max(
-    ...chronologicalHistory.map((fixture) => fixture.total_points),
+    0,
+    ...history.map((fixture) => fixture.total_points),
   );
-
-  return (
-    <span className="flex h-19.5 min-w-0 items-end gap-1.5">
-      {chronologicalHistory.map((fixture) => {
-        const isBest = maxPoints > 0 && fixture.total_points === maxPoints;
-        const barHeight = Math.max(
-          8,
-          Math.round((Math.abs(fixture.total_points) / maxMagnitude) * 34),
-        );
-
-        return (
-          <span
-            key={fixture.fixture}
-            className="flex min-w-0 flex-1 flex-col items-center justify-end gap-0.5"
-          >
-            <span className="text-xs font-bold leading-4 text-fpl-ink">
-              {fixture.total_points}
-            </span>
-            <span
-              aria-hidden="true"
-              className={cn(
-                "w-full rounded-md",
-                fixture.total_points < 0
-                  ? "bg-fpl-negative"
-                  : isBest
-                    ? "border border-fpl-bar bg-fpl-lime"
-                    : "bg-fpl-bar",
-              )}
-              style={{ height: `${barHeight}px` }}
-            />
-            <span className="text-[10px] font-semibold leading-3 text-fpl-muted">
-              {fixture.round}
-            </span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-function MatchLogTable({ history }: { history: ElementSummaryFixture[] }) {
   const totals = history.reduce(
     (result, fixture) => ({
-      minutes: result.minutes + fixture.minutes,
       points: result.points + fixture.total_points,
       goals: result.goals + fixture.goals_scored,
       assists: result.assists + fixture.assists,
@@ -79,7 +29,6 @@ function MatchLogTable({ history }: { history: ElementSummaryFixture[] }) {
         result.defensiveContribution + fixture.defensive_contribution,
     }),
     {
-      minutes: 0,
       points: 0,
       goals: 0,
       assists: 0,
@@ -89,146 +38,190 @@ function MatchLogTable({ history }: { history: ElementSummaryFixture[] }) {
       defensiveContribution: 0,
     },
   );
-  const maxPoints = Math.max(
-    0,
-    ...history.map((fixture) => fixture.total_points),
-  );
-  const columns = ["GW", "OPP", "PTS", "G", "A", "BON", "BPS", "CS", "DC"];
+  const title = history.length
+    ? `Last ${history.length} ${history.length === 1 ? "match" : "matches"}`
+    : "Match history";
+  const columns = [
+    "GW",
+    "Opponent",
+    "Pts",
+    "G",
+    "A",
+    "Bonus",
+    "BPS",
+    "CS",
+    "Def con",
+  ];
 
   return (
-    <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <table className="w-full  border-collapse">
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column}
-                scope="col"
-                className="pb-2 text-right text-[9px] font-semibold tracking-[0.08em] text-fpl-muted"
-              >
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {history.map((fixture) => {
-            const opponent = TEAMS[fixture.opponent_team];
-            const isBest = maxPoints > 0 && fixture.total_points === maxPoints;
-
-            return (
-              <tr key={fixture.fixture}>
-                <td
-                  className={cn(
-                    "h-8.5 border-t border-fpl-line text-right text-[13px] text-fpl-muted",
-                    !fixture.was_home && "underline",
-                  )}
-                  title={fixture.was_home ? "Home" : "Away"}
-                >
-                  {fixture.round}
-                </td>
-                <td className="border-t border-fpl-line text-right text-[13px] text-fpl-muted">
-                  {opponent?.short_name ?? "—"}
-                </td>
-                <td
-                  className={cn(
-                    "border-t border-fpl-line px-1 text-right text-[13px] font-bold text-fpl-ink",
-                    isBest && "rounded-md bg-fpl-lime text-fpl-hero-foreground",
-                    !isBest && fixture.total_points < 0 && "text-fpl-negative",
-                  )}
-                >
-                  {fixture.total_points}
-                </td>
-                <td className="border-t border-fpl-line text-right text-[13px] text-fpl-muted">
-                  {fixture.goals_scored}
-                </td>
-                <td className="border-t border-fpl-line text-right text-[13px] text-fpl-muted">
-                  {fixture.assists}
-                </td>
-                <td className="border-t border-fpl-line text-right text-[13px] text-fpl-muted">
-                  {fixture.bonus}
-                </td>
-                <td className="border-t border-fpl-line text-right text-[13px] text-fpl-muted">
-                  {fixture.bps}
-                </td>
-                <td className="border-t border-fpl-line text-right text-[13px] text-fpl-muted">
-                  {fixture.clean_sheets}
-                </td>
-                <td className="border-t border-fpl-line text-right text-[13px] text-fpl-muted">
-                  {fixture.defensive_contribution}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td
-              colSpan={2}
-              className="border-t-2 border-fpl-ink"
-              aria-label="Totals"
-            />
-            <td className="border-t-2 border-fpl-ink text-right text-[13px] font-bold text-fpl-ink">
-              {totals.points}
-            </td>
-            <td className="border-t-2 border-fpl-ink text-right text-[13px] font-bold text-fpl-ink">
-              {totals.goals}
-            </td>
-            <td className="border-t-2 border-fpl-ink text-right text-[13px] font-bold text-fpl-ink">
-              {totals.assists}
-            </td>
-            <td className="border-t-2 border-fpl-ink text-right text-[13px] font-bold text-fpl-ink">
-              {totals.bonus}
-            </td>
-            <td className="border-t-2 border-fpl-ink text-right text-[13px] font-bold text-fpl-ink">
-              {totals.bps}
-            </td>
-            <td className="border-t-2 border-fpl-ink text-right text-[13px] font-bold text-fpl-ink">
-              {totals.cleanSheets}
-            </td>
-            <td className="border-t-2 border-fpl-ink text-right text-[13px] font-bold text-fpl-ink">
-              {totals.defensiveContribution}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  );
-}
-
-export function UniquePlayerHistory({
-  history,
-}: {
-  history: ElementSummaryFixture[];
-}) {
-  const totalPoints = history.reduce(
-    (total, fixture) => total + fixture.total_points,
-    0,
-  );
-  const historyLabel = history.length
-    ? `Last ${history.length} · ${totalPoints} pts`
-    : "No match history yet";
-
-  return (
-    <AccordionItem
-      value="match-log"
-      className="border-0 border-t border-fpl-line"
-    >
-      <AccordionTrigger className="gap-3 px-0 py-4 hover:no-underline">
-        <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,0.85fr)_minmax(0,1.8fr)] items-center gap-3">
-          <UniquePlayerDetailLabel title="Match log" subtitle={historyLabel} />
-          <MatchLogChart history={history} />
+    <section className="min-w-0">
+      <div className="mb-[9px] flex items-end justify-between gap-2 px-[2px]">
+        <UniquePlayerDetailLabel title={title} subtitle="Recent performance" />
+        <span className="max-w-[115px] text-right text-[8px] leading-[1.45] text-muted-foreground">
+          {compact ? (
+            "Swipe for all stats"
+          ) : (
+            <>
+              G · A · Bonus · BPS
+              <br />
+              Clean sheets · Def con
+            </>
+          )}
         </span>
-      </AccordionTrigger>
-      <AccordionContent className="px-0 pb-4">
-        {history.length ? (
-          <MatchLogTable history={history} />
-        ) : (
-          <p className="rounded-xl bg-fpl-tile p-3 text-sm text-fpl-muted">
-            No completed matches to show.
-          </p>
-        )}
-      </AccordionContent>
-    </AccordionItem>
+      </div>
+
+      {history.length > 0 ? (
+        <Card className="gap-0 overflow-hidden rounded-[14px] border border-border p-0 shadow-none">
+          <ScrollArea
+            role="region"
+            aria-label={
+              compact
+                ? "Overview table of recent matches; scroll horizontally for all columns"
+                : "Full player match history; scroll in both directions for all columns"
+            }
+            tabIndex={0}
+            className={cn(
+              "w-full overflow-hidden focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              !compact && "h-[260px]",
+            )}
+          >
+            <table className="w-full min-w-[565px] border-collapse tabular-nums">
+              <caption className="sr-only">
+                Recent player match statistics
+              </caption>
+              <thead>
+                <tr>
+                  {columns.map((column, index) => (
+                    <th
+                      key={column}
+                      scope="col"
+                      className={cn(
+                        "border-b border-border px-[7px] py-[9px] text-[8px] font-extrabold uppercase tracking-[0.07em] text-muted-foreground",
+                        index < 2 ? "text-left" : "text-center",
+                      )}
+                    >
+                      {column}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((fixture, index) => {
+                  const opponent = TEAMS[fixture.opponent_team];
+                  const isBest =
+                    maxPoints > 0 && fixture.total_points === maxPoints;
+                  const isLast = index === history.length - 1;
+                  const borderClass = isLast ? "border-b-0" : "border-b";
+
+                  return (
+                    <tr key={fixture.fixture}>
+                      <td
+                        title={fixture.was_home ? "Home" : "Away"}
+                        className={cn(
+                          borderClass,
+                          "border-border/80 px-[7px] py-[9px] text-left text-[10px] font-semibold text-muted-foreground",
+                          !fixture.was_home &&
+                            "underline decoration-dotted underline-offset-2",
+                        )}
+                      >
+                        {String(fixture.round).padStart(2, "0")}
+                      </td>
+                      <td
+                        className={cn(
+                          borderClass,
+                          "border-border/80 px-[7px] py-[9px] text-left text-[10px] font-semibold",
+                        )}
+                      >
+                        <span className="inline-flex items-center gap-[5px] whitespace-nowrap">
+                          <UniquePlayerTeamCrest
+                            teamId={fixture.opponent_team}
+                            size={20}
+                          />
+                          {opponent?.name ?? "Unknown club"} (
+                          {fixture.was_home ? "H" : "A"})
+                        </span>
+                      </td>
+                      <td
+                        className={cn(
+                          borderClass,
+                          "border-border/80 px-[7px] py-[9px] text-center text-[10px] font-bold",
+                          isBest
+                            ? "text-primary"
+                            : fixture.total_points < 0
+                              ? "text-destructive"
+                              : "text-foreground",
+                        )}
+                      >
+                        {fixture.total_points}
+                      </td>
+                      {[
+                        fixture.goals_scored,
+                        fixture.assists,
+                        fixture.bonus,
+                        fixture.bps,
+                        fixture.clean_sheets,
+                        fixture.defensive_contribution,
+                      ].map((value, valueIndex) => (
+                        <td
+                          key={`${fixture.fixture}-${valueIndex}`}
+                          className={cn(
+                            borderClass,
+                            "border-border/80 px-[7px] py-[9px] text-center text-[10px] font-semibold text-muted-foreground",
+                          )}
+                        >
+                          {value}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-border">
+                  <td
+                    colSpan={2}
+                    className="px-[7px] py-[9px] text-left text-[8px] font-extrabold"
+                  >
+                    Total
+                  </td>
+                  <td className="px-[7px] py-[9px] text-center text-[8px] font-extrabold">
+                    {totals.points}
+                  </td>
+                  <td className="px-[7px] py-[9px] text-center text-[8px] font-bold">
+                    {totals.goals}
+                  </td>
+                  <td className="px-[7px] py-[9px] text-center text-[8px] font-bold">
+                    {totals.assists}
+                  </td>
+                  <td className="px-[7px] py-[9px] text-center text-[8px] font-bold">
+                    {totals.bonus}
+                  </td>
+                  <td className="px-[7px] py-[9px] text-center text-[8px] font-bold">
+                    {totals.bps}
+                  </td>
+                  <td className="px-[7px] py-[9px] text-center text-[8px] font-bold">
+                    {totals.cleanSheets}
+                  </td>
+                  <td className="px-[7px] py-[9px] text-center text-[8px] font-bold">
+                    {totals.defensiveContribution}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
+        </Card>
+      ) : (
+        <Card className="gap-0 rounded-[14px] border border-border p-3 text-[10px] text-muted-foreground shadow-none">
+          No completed matches to show.
+        </Card>
+      )}
+
+      {!compact && history.length > 0 && (
+        <p className="mt-[7px] px-[2px] text-right text-[10px] text-muted-foreground">
+          Swipe horizontally to see all match metrics.
+        </p>
+      )}
+    </section>
   );
 }

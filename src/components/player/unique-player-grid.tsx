@@ -5,9 +5,9 @@ import type { UniquePlayer as UniquePlayerData } from "@/utils/type";
 import { Masonry } from "react-plock";
 
 const MASONRY_CONFIG = {
-  columns: [1, 1, 1, 2, 3, 3, 4],
-  gap: [4, 4, 8, 8, 8, 16, 16],
-  media: [640, 768, 1024, 1280, 1536, 1920, 2560],
+  columns: [1, 2, 3, 4],
+  gap: [8, 8, 8, 8],
+  media: [768, 1024, 1280, 1536],
 };
 
 interface UniquePlayerGridProps {
@@ -19,7 +19,7 @@ const UniquePlayerGrid = (props: UniquePlayerGridProps) => {
 
   return (
     <Masonry
-      className="w-full lg:max-w-4xl xl:max-w-7xl 2xl:max-w-full"
+      className="w-full max-w-full md:max-w-3xl  lg:max-w-6xl xl:max-w-384"
       items={players}
       config={MASONRY_CONFIG}
       render={(player) => (

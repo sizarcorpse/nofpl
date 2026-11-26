@@ -1,130 +1,116 @@
 import { UniquePlayerDetailLabel } from "@/components/player/unique-player/unique-player-detail-label";
+import { UniquePlayerFixtureCard } from "@/components/player/unique-player/unique-player-fixture-card";
+import { UniquePlayerHistory } from "@/components/player/unique-player/unique-player-history";
 import {
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { cn } from "@/libs/shadcn/utils";
+  getFixtureDifficultyVariant,
+  getOpponentTeamId,
+} from "@/components/player/unique-player/unique-player-utils";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { TEAMS } from "@/utils/data";
-import type { ElementSummaryUpcomingFixture } from "@/utils/type";
-
-const DIFFICULTY_CLASSES: Record<number, string> = {
-  1: "bg-fpl-difficulty-1 text-fpl-surface-foreground",
-  2: "bg-fpl-difficulty-2 text-fpl-surface-foreground",
-  3: "bg-fpl-difficulty-3 text-fpl-hero-foreground",
-  4: "bg-fpl-difficulty-4 text-fpl-surface-foreground",
-  5: "bg-fpl-difficulty-5 text-fpl-surface-foreground",
-};
-
-function FixtureDifficulty({
-  fixture,
-  compact = false,
-}: {
-  fixture: ElementSummaryUpcomingFixture;
-  compact?: boolean;
-}) {
-  const difficultyClass =
-    DIFFICULTY_CLASSES[fixture.difficulty] ?? DIFFICULTY_CLASSES[3];
-
-  return (
-    <span
-      className={cn(
-        "flex shrink-0 flex-col items-center justify-center rounded-[11px]",
-        difficultyClass,
-        compact ? "min-w-0 flex-1 py-1" : "size-10.5",
-      )}
-    >
-      <span className="text-[17px] font-bold leading-5">
-        {fixture.difficulty}
-      </span>
-      {compact && (
-        <span className="text-[10px] font-semibold leading-3">
-          {fixture.is_home ? "H" : "A"}
-        </span>
-      )}
-    </span>
-  );
-}
-
-function formatFixtureDate(kickoffTime: string): string {
-  const kickoff = new Date(kickoffTime);
-
-  if (Number.isNaN(kickoff.getTime())) {
-    return "Date TBC";
-  }
-
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(kickoff);
-}
-
-function FixtureRow({ fixture }: { fixture: ElementSummaryUpcomingFixture }) {
-  const opponentId = fixture.is_home ? fixture.team_a : fixture.team_h;
-  const opponent = TEAMS[opponentId];
-
-  return (
-    <div className="grid grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-3 border-t border-fpl-line py-2">
-      <FixtureDifficulty fixture={fixture} />
-      <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold text-fpl-ink">
-          {opponent?.name ?? "Unknown club"}
-        </p>
-        <p className="mt-0.5 text-xs text-fpl-muted">
-          {fixture.is_home ? "Home" : "Away"}
-        </p>
-      </div>
-      <div className="text-right">
-        <p className="text-[13px] font-bold text-fpl-ink">
-          GW{fixture.event || "—"}
-        </p>
-        <p className="mt-0.5 text-xs text-fpl-muted">
-          {formatFixtureDate(fixture.kickoff_time)}
-        </p>
-      </div>
-    </div>
-  );
-}
+import type {
+  ElementSummaryFixture,
+  ElementSummaryUpcomingFixture,
+} from "@/utils/type";
+import { UniquePlayerTeamCrest } from "./unique-player-team-crest";
 
 export function UniquePlayerFixture({
   fixtures,
+  history,
+  compact = false,
 }: {
-  fixtures: ElementSummaryUpcomingFixture[];
+  fixtures?: ElementSummaryUpcomingFixture[];
+  history?: ElementSummaryFixture[];
+  compact?: boolean;
 }) {
-  const previewFixtures = fixtures.slice(0, 5);
+  const previewFixtures = (fixtures ?? []).slice(0, 5);
 
   return (
-    <AccordionItem
-      value="fixtures"
-      className="border-0 border-t border-fpl-line"
-    >
-      <AccordionTrigger className="gap-3 px-0 py-4 hover:no-underline">
-        <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,0.85fr)_minmax(0,1.8fr)] items-center gap-3">
-          <UniquePlayerDetailLabel
-            title="Fixtures"
-            subtitle={`Next ${previewFixtures.length}`}
-          />
-          <span className="flex min-w-0 gap-1.5">
-            {previewFixtures.map((fixture) => (
-              <FixtureDifficulty key={fixture.id} fixture={fixture} compact />
-            ))}
-          </span>
+    <>
+      {compact && history !== undefined && (
+        <UniquePlayerHistory history={history} compact />
+      )}
+      <section className="min-w-0">
+      <div className="mb-[9px] flex items-end justify-between gap-2 px-[2px]">
+        <UniquePlayerDetailLabel
+          title={
+            compact
+              ? "Mini fixtures"
+              : `Next ${previewFixtures.length} fixtures`
+          }
+          subtitle="Coming up"
+        />
+        <span className="max-w-[115px] text-right text-[8px] leading-[1.45] text-muted-foreground">
+          {compact
+            ? `Next ${previewFixtures.length} · FDR`
+            : "Fixture difficulty rated 1 to 5"}
         </span>
-      </AccordionTrigger>
-      <AccordionContent className="px-0 pb-4">
-        {fixtures.length ? (
-          <div>
-            {fixtures.slice(0, 5).map((fixture) => (
-              <FixtureRow key={fixture.id} fixture={fixture} />
-            ))}
+      </div>
+
+      {previewFixtures.length > 0 ? (
+        compact ? (
+          <div
+            role="region"
+            aria-label="Upcoming five fixtures; scroll horizontally"
+            tabIndex={0}
+            className="flex gap-[7px] overflow-x-auto px-px pb-[7px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            {previewFixtures.map((fixture) => {
+              const opponentId = fixture.is_home
+                ? fixture.team_a
+                : fixture.team_h;
+              const opponent = TEAMS[opponentId];
+
+              return (
+                <Card
+                  key={fixture.id}
+                  className="min-h-[73px] min-w-[61px] flex-none flex-col items-center justify-center gap-1 rounded-[12px] border border-border px-1 py-[7px] text-center shadow-none"
+                >
+                  <span className="text-[7px] font-bold text-muted-foreground">
+                    GW {fixture.event || "—"}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-6 place-items-center rounded-[7px] text-[8px] font-extrabold text-muted-foreground"
+                  >
+                    {/* {opponent?.short_name ?? "TBC"} */}
+                    <UniquePlayerTeamCrest
+                      teamId={getOpponentTeamId(fixture)}
+                      size={22}
+                    />
+                  </span>
+                  <strong className="text-[8px] font-extrabold tracking-[0.04em]">
+                    {fixture.is_home ? "HOME" : "AWAY"}
+                  </strong>
+                  {/* <Badge
+                    variant={getFixtureDifficultyVariant(fixture.difficulty)}
+                    className="rounded-full px-1 py-0 text-[7px] leading-3"
+                  >
+                    FDR {fixture.difficulty}
+                  </Badge> */}
+                </Card>
+              );
+            })}
           </div>
         ) : (
-          <p className="rounded-xl bg-fpl-tile p-3 text-sm text-fpl-muted">
-            No upcoming fixtures are available.
-          </p>
-        )}
-      </AccordionContent>
-    </AccordionItem>
+          <div className="grid gap-[7px]">
+            {previewFixtures.map((fixture) => (
+              <UniquePlayerFixtureCard key={fixture.id} fixture={fixture} />
+            ))}
+          </div>
+        )
+      ) : (
+        <Card className="gap-0 rounded-[14px] border border-border p-3 text-[8px] text-muted-foreground shadow-none">
+          No upcoming fixtures are available.
+        </Card>
+      )}
+
+      {!compact && history !== undefined && (
+        <div className="mt-[18px]">
+          <UniquePlayerHistory history={history} />
+        </div>
+      )}
+      </section>
+    </>
   );
 }
