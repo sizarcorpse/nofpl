@@ -1,11 +1,11 @@
 import HeaderMenu from "@/components/header-menu";
+import UniquePlayerFilterClub from "@/components/player/filters/unique-player-filter-club";
+import UniquePlayerFilterOwn from "@/components/player/filters/unique-player-filter-own";
+import UniquePlayerSearch from "@/components/player/filters/unique-player-search";
+import UniquePlayerSort from "@/components/player/filters/unique-player-sort";
 import RefreshCacheButton from "@/components/refresh-cache-button";
 import ThemeToggle from "@/components/theme-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
-import UniquePlayerFilterClub from "@/components/unique-player-filter-club";
-import UniquePlayerFilterOwn from "@/components/unique-player-filter-own";
-import UniquePlayerSearch from "@/components/unique-player-search";
-import UniquePlayerSort from "@/components/unique-player-sort";
 import { cn } from "@/libs/shadcn/utils";
 import { Suspense } from "react";
 
@@ -13,9 +13,9 @@ const Header = () => {
   return (
     <div
       className={cn(
-        "w-full max-w-96 lg:max-w-3xl xl:max-w-6xl 2xl:max-w-384",
+        "w-full max-w-96 lg:max-w-full",
         "gap-2 flex flex-col items-stretch justify-stretch",
-        ""
+        "",
       )}
     >
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">

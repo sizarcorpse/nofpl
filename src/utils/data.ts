@@ -1,5 +1,3 @@
-export const API_ENDPOINTS = "https://fantasy.premierleague.com/api" as const;
-
 export const ELEMENT_TYPE: { [key: number]: string } = {
   1: "Goalkeeper",
   2: "Defender",
@@ -28,33 +26,33 @@ export const TEAMS: {
     color_code: "#7A003C",
   } as const,
   3: {
-    name: "Burnley",
-    short_name: "BUR",
-    code: 90,
-    color_code: "#6A0DAD",
-  } as const,
-  4: {
     name: "Bournemouth",
     short_name: "BOU",
     code: 91,
     color_code: "#E03A3E",
   } as const,
-  5: {
+  4: {
     name: "Brentford",
     short_name: "BRE",
     code: 94,
     color_code: "#B41F1F",
   } as const,
-  6: {
+  5: {
     name: "Brighton",
     short_name: "BHA",
     code: 36,
     color_code: "#0057B8",
   } as const,
-  7: {
+  6: {
     name: "Chelsea",
     short_name: "CHE",
     code: 8,
+    color_code: "#034694",
+  } as const,
+  7: {
+    name: "Coventry City",
+    short_name: "COV",
+    code: 9,
     color_code: "#034694",
   } as const,
   8: {
@@ -76,63 +74,63 @@ export const TEAMS: {
     color_code: "#FFFFFF",
   } as const,
   11: {
+    name: "Hull City",
+    short_name: "HUL",
+    code: 88,
+    color_code: "#FFFFFF",
+  } as const,
+  12: {
+    name: "Ipswich Town",
+    short_name: "IPS",
+    code: 40,
+    color_code: "#FFFFFF",
+  } as const,
+  13: {
     name: "Leeds",
     short_name: "LEE",
     code: 2,
     color_code: "#FFFFFF",
   } as const,
-  12: {
+  14: {
     name: "Liverpool",
     short_name: "LIV",
     code: 14,
     color_code: "#C8102E",
   } as const,
-  13: {
+  15: {
     name: "Man City",
     short_name: "MCI",
     code: 43,
     color_code: "#0057B8",
   } as const,
-  14: {
+  16: {
     name: "Man Utd",
     short_name: "MUN",
     code: 1,
     color_code: "#DA291C",
   } as const,
-  15: {
+  17: {
     name: "Newcastle",
     short_name: "NEW",
     code: 4,
     color_code: "#000000",
   } as const,
-  16: {
+  18: {
     name: "Nott'm Forest",
     short_name: "NFO",
     code: 17,
     color_code: "#B41F1F",
   } as const,
-  17: {
-    name: "Sunderland",
-    short_name: "SUN",
-    code: 56,
-    color_code: "#E03A3E",
-  } as const,
-  18: {
+  19: {
     name: "Spurs",
     short_name: "TOT",
     code: 6,
     color_code: "#FFFFFF",
   } as const,
-  19: {
-    name: "West Ham",
-    short_name: "WHU",
-    code: 21,
-    color_code: "#551A8B",
-  } as const,
   20: {
-    name: "Wolves",
-    short_name: "WOL",
-    code: 39,
-    color_code: "#FFD700",
+    name: "Sunderland",
+    short_name: "SUN",
+    code: 56,
+    color_code: "#E03A3E",
   } as const,
 } as const;

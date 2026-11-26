@@ -1,7 +1,7 @@
 "use client";
 
 import { ErrorDisplay } from "@/components/error-component";
-import type { ApiError } from "@/utils/db";
+import type { ApiError } from "@/features/fpl/api/errors";
 
 export default function TeamError({
   error,

@@ -1,16 +1,14 @@
-import TeamGrid from "@/components/team-grid";
+import ManagerGrid from "@/components/manager/manager-grid";
 import {
-  getClassicLeague,
   getCurrentEventUseCase,
-  getTeamUseCase,
-} from "@/utils/db";
+  getLeagueManagersUseCase,
+} from "@/features/fpl/use-cases/manager";
+import { getTeamUseCase } from "@/features/fpl/use-cases/team";
 
 export default async function TeamsPage(props: PageProps<"/">) {
   const { id: currentEventId } = await getCurrentEventUseCase();
 
-  const {
-    standings: { results: managers },
-  } = await getClassicLeague({
+  const managers = await getLeagueManagersUseCase({
     leagueId: Number(133651),
     page: 1,
     newEntries: 1,
@@ -22,5 +20,5 @@ export default async function TeamsPage(props: PageProps<"/">) {
     managers: managers,
   });
 
-  return <TeamGrid teams={teams} />;
+  return <ManagerGrid teams={teams} />;
 }

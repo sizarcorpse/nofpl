@@ -1,8 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import type { ApiError } from "@/utils/db";
-import { isApiError } from "@/utils/utils";
+import { isApiError, type ApiError } from "@/features/fpl/api/errors";
 import { CloudAlert } from "lucide-react";
 
 import {

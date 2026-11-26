@@ -1,4 +1,4 @@
-import { refreshCacheTag } from "@/utils/db";
+import { refreshCacheTag } from "@/features/fpl/api/client";
 
 export async function GET() {
   await refreshCacheTag();

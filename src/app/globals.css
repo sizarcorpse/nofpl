@@ -14,6 +14,29 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
+  --color-fpl-page: var(--fpl-page);
+  --color-fpl-card: var(--fpl-card);
+  --color-fpl-ink: var(--fpl-ink);
+  --color-fpl-muted: var(--fpl-muted);
+  --color-fpl-line: var(--fpl-line);
+  --color-fpl-lime: var(--fpl-lime);
+  --color-fpl-surface: var(--fpl-surface);
+  --color-fpl-surface-foreground: var(--fpl-surface-foreground);
+  --color-fpl-surface-muted: var(--fpl-surface-muted);
+  --color-fpl-bar: var(--fpl-bar);
+  --color-fpl-segment: var(--fpl-segment);
+  --color-fpl-tile: var(--fpl-tile);
+  --color-fpl-negative: var(--fpl-negative);
+  --color-fpl-hero-foreground: var(--fpl-hero-foreground);
+  --color-fpl-chip-background: var(--fpl-chip-background);
+  --color-fpl-chip-foreground: var(--fpl-chip-foreground);
+  --color-fpl-chip-muted: var(--fpl-chip-muted);
+  --color-fpl-photo-background: var(--fpl-photo-background);
+  --color-fpl-difficulty-1: var(--fpl-difficulty-1);
+  --color-fpl-difficulty-2: var(--fpl-difficulty-2);
+  --color-fpl-difficulty-3: var(--fpl-difficulty-3);
+  --color-fpl-difficulty-4: var(--fpl-difficulty-4);
+  --color-fpl-difficulty-5: var(--fpl-difficulty-5);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
@@ -48,6 +71,31 @@
 
 :root {
   --radius: 0.625rem;
+  --fpl-page: oklch(0.9068 0.0154 90.24);
+  --fpl-card: oklch(0.9525 0.0099 87.47);
+  --fpl-ink: oklch(0.1864 0.0088 264.34);
+  --fpl-muted: oklch(0.4854 0.0202 267.6);
+  --fpl-line: oklch(0.8731 0.0155 90.25);
+  --fpl-lime: oklch(0.9033 0.2085 122.92);
+  --fpl-surface: oklch(0.1864 0.0088 264.34);
+  --fpl-surface-foreground: oklch(1 0 0);
+  --fpl-surface-muted: oklch(0.7689 0.0184 264.46);
+  --fpl-bar: oklch(0.1864 0.0088 264.34);
+  --fpl-segment: oklch(0.9129 0.0154 90.24);
+  --fpl-tile: oklch(0.9848 0.0054 95.1);
+  --fpl-negative: oklch(0.5447 0.1883 22.06);
+  --fpl-hero-foreground: oklch(0.1864 0.0088 264.34);
+  --fpl-chip-background: oklch(0.1864 0.0088 264.34);
+  --fpl-chip-foreground: oklch(1 0 0);
+  --fpl-chip-muted: oklch(0.7689 0.0184 264.46);
+  --fpl-photo-background: oklch(0.1773 0.0341 269.56);
+  --fpl-difficulty-1: oklch(0.5137 0.1101 161.04);
+  --fpl-difficulty-2: oklch(0.5137 0.1101 161.04);
+  --fpl-difficulty-3: oklch(0.8499 0.0124 259.82);
+  --fpl-difficulty-4: oklch(0.5447 0.1883 22.06);
+  --fpl-difficulty-5: oklch(0.411 0.1503 22.95);
+  --fpl-shadow: oklch(0 0 0 / 0.44);
+  --fpl-inset-shadow: oklch(0 0 0 / 0.12);
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -82,6 +130,16 @@
 }
 
 .dark {
+  --fpl-page: oklch(0.1386 0.0077 255.5);
+  --fpl-card: oklch(0.1767 0.0114 260.64);
+  --fpl-ink: oklch(0.9728 0.0057 264.53);
+  --fpl-muted: oklch(0.7131 0.0241 260.71);
+  --fpl-line: oklch(0.2836 0.0243 261.13);
+  --fpl-surface: oklch(0.2455 0.0217 257.28);
+  --fpl-bar: oklch(0.9363 0.0116 264.51);
+  --fpl-segment: oklch(0.2289 0.0197 258.35);
+  --fpl-tile: oklch(0.2155 0.0182 255.72);
+  --fpl-negative: oklch(0.7138 0.1804 18.44);
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);

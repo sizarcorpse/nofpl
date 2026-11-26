@@ -1,4 +1,4 @@
-import UniquePlayerGridSkeleton from "@/components/unique-player-grid-skeleton";
+import UniquePlayerGridSkeleton from "@/components/player/unique-player-grid-skeleton";
 
 export default function HomeLoading() {
   return <UniquePlayerGridSkeleton />;
