@@ -23,7 +23,7 @@ const POSITION_REQUIREMENTS: Record<PositionKey, number> = {
   UNK: 0,
 };
 const MAX_429_RETRIES = 3;
-const RETRY_BASE_DELAY_MS = 1000;
+const RETRY_BASE_DELAY_MS = 200;
 
 export type PositionKey = "GKP" | "DEF" | "MID" | "FWD" | "UNK";
 export type FormTrend = "Rising" | "Falling" | "Stable" | "No data";
@@ -98,7 +98,7 @@ export interface PlayerAnalysis {
     homeAverage: number | null;
     awayGames: number;
     awayAverage: number | null;
-    nextVenue: "Home" | "Away" | "Home + Away" | "No fixture";
+    nextVenue: "Home" | "Away" | "No fixture";
   };
   pointSources: {
     total: number;
@@ -211,7 +211,7 @@ function average(values: Array<number | null>): number | null {
 }
 
 function sum(values: Array<number | null>): number {
-  return values.reduce((total, value) => total + (value ?? 0), 0);
+  return values.reduce((total, value) => total ? total + (value ?? 0) : (value ?? 0), 0);
 }
 
 function getPositionKey(
@@ -710,8 +710,6 @@ function buildPlayerAnalysis(
   );
   const homeMatches = playedHistory.filter((match) => match.was_home);
   const awayMatches = playedHistory.filter((match) => !match.was_home);
-  const hasHomeNextFixture = nextFixtures.some((fixture) => fixture.isHome);
-  const hasAwayNextFixture = nextFixtures.some((fixture) => !fixture.isHome);
   const homeAway = {
     homeGames: homeMatches.length,
     homeAverage: getAveragePoints(homeMatches),
@@ -720,9 +718,7 @@ function buildPlayerAnalysis(
     nextVenue:
       nextFixtures.length === 0
         ? ("No fixture" as const)
-        : hasHomeNextFixture && hasAwayNextFixture
-          ? ("Home + Away" as const)
-          : hasHomeNextFixture
+        : nextFixtures[0].isHome
           ? ("Home" as const)
           : ("Away" as const),
   };
@@ -836,9 +832,8 @@ function buildPlayerAnalysis(
     perMatchBaseline === null
       ? null
       : perMatchBaseline * fixtureFactorSum * chanceAndStartFactor;
-  let likely = !fixturesDataAvailable
-    ? null
-    : nextFixtures.length === 0
+  let likely =
+    fixturesDataAvailable && nextFixtures.length === 0
       ? 0
       : rawLikely;
   if (

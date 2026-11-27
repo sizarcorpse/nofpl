@@ -1,7 +1,9 @@
-import type { LiveElementStats } from "@/utils/type";
-import { TEAMS } from "@/utils/data";
 import { UniquePlayerTeamCrest } from "@/components/player/unique-player/unique-player-team-crest";
-import type { ElementSummaryUpcomingFixture } from "@/utils/type";
+import { TEAMS } from "@/utils/data";
+import type {
+  ElementSummaryUpcomingFixture,
+  LiveElementStats,
+} from "@/utils/type";
 
 const LIVE_COLUMNS = [
   { key: "minutes", label: "MIN", title: "Minutes played" },

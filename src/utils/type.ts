@@ -6,7 +6,17 @@ export interface Live {
 export interface LiveElement {
   id: number;
   stats: LiveElementStats;
-  // explain: LiveElementExplain[];
+  explain?: LiveElementExplain[];
+}
+export interface LiveElementExplain {
+  fixture: number;
+  stats: LiveElementExplainStat[];
+}
+export interface LiveElementExplainStat {
+  identifier: string;
+  points: number;
+  value: number;
+  points_modification?: number;
 }
 export interface LiveElementStats {
   minutes: number;
@@ -64,6 +74,18 @@ export interface FplTeam {
   strength_attack_away: number;
   strength_defence_home: number;
   strength_defence_away: number;
+}
+
+export interface Fixture {
+  event: number | null;
+  finished: boolean;
+  id: number;
+  kickoff_time: string | null;
+  started: boolean;
+  team_a: number;
+  team_a_difficulty: number | null;
+  team_h: number;
+  team_h_difficulty: number | null;
 }
 
 export interface PriceChangeProjection {
@@ -202,6 +224,27 @@ export interface EntryEventHistory {
   total_points: number;
   value: number;
 }
+
+export interface EntryHistory {
+  current: EntryHistoryEvent[];
+}
+
+export interface EntryHistoryEvent {
+  event: number;
+  points: number | null;
+  total_points: number | null;
+  rank: number | null;
+  rank_sort: number | null;
+  overall_rank: number | null;
+  percentile_rank: number | null;
+  overall_rank_percentage: string | null;
+  bank: number | null;
+  value: number | null;
+  event_transfers: number | null;
+  event_transfers_cost: number | null;
+  points_on_bench: number | null;
+}
+
 export interface EntryEventPick {
   element: number;
   is_captain: boolean;

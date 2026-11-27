@@ -4,6 +4,8 @@ import type {
   ClassicLeague,
   ElementSummary,
   EntryEvent,
+  EntryHistory,
+  Fixture,
   Live,
 } from "@/utils/type";
 import { createCacheKey } from "@/utils/utils";
@@ -13,12 +15,12 @@ import { createApiError, isApiError } from "./errors";
 
 const CACHE_REVALIDATE_SECONDS = 60 * 60 * 2;
 const BOOTSTRAP_REVALIDATE_SECONDS = 60 * 15;
+const LIVE_REVALIDATE_SECONDS = 60;
+const FIXTURES_REVALIDATE_SECONDS = 60 * 15;
 const REFRESH_CACHE_TAG = "refresh-on-demand";
-const ELEMENT_SUMMARY_MIN_INTERVAL_MS = 1000;
+const ELEMENT_SUMMARY_MIN_INTERVAL_MS = 250;
+const ENTRY_EVENT_MIN_INTERVAL_MS = 250;
 const USER_AGENT = "Mozilla/5.0 (compatible; FPL-Players/1.0)";
-
-let elementSummaryRequestQueue: Promise<void> = Promise.resolve();
-let lastElementSummaryRequestAt = 0;
 
 type FplRequestOptions = {
   path: string;
@@ -33,28 +35,40 @@ function delay(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-function enqueueElementSummaryRequest<T>(
-  request: () => Promise<T>
-): Promise<T> {
-  const queuedRequest = elementSummaryRequestQueue.then(async () => {
-    if (lastElementSummaryRequestAt > 0) {
-      await delay(ELEMENT_SUMMARY_MIN_INTERVAL_MS);
-    }
+function createRequestQueue(minIntervalMs: number) {
+  let requestQueue: Promise<void> = Promise.resolve();
+  let lastRequestAt = 0;
 
-    try {
-      return await request();
-    } finally {
-      lastElementSummaryRequestAt = Date.now();
-    }
-  });
+  return function enqueueRequest<T>(request: () => Promise<T>): Promise<T> {
+    const queuedRequest = requestQueue.then(async () => {
+      const elapsed = Date.now() - lastRequestAt;
 
-  elementSummaryRequestQueue = queuedRequest.then(
-    () => undefined,
-    () => undefined
-  );
+      if (lastRequestAt > 0 && elapsed < minIntervalMs) {
+        await delay(minIntervalMs - elapsed);
+      }
 
-  return queuedRequest;
+      try {
+        return await request();
+      } finally {
+        lastRequestAt = Date.now();
+      }
+    });
+
+    requestQueue = queuedRequest.then(
+      () => undefined,
+      () => undefined
+    );
+
+    return queuedRequest;
+  };
 }
+
+const enqueueElementSummaryRequest = createRequestQueue(
+  ELEMENT_SUMMARY_MIN_INTERVAL_MS
+);
+const enqueueEntryEventRequest = createRequestQueue(
+  ENTRY_EVENT_MIN_INTERVAL_MS
+);
 
 async function requestFplApi<T>({
   path,
@@ -71,9 +85,13 @@ async function requestFplApi<T>({
           fetch(`${FPL_API_BASE_URL}/${path}`, {
             headers: { "User-Agent": USER_AGENT },
           });
+        const isEntryPicksRequest =
+          path.startsWith("entry/") && path.endsWith("/picks/");
         const response = path.startsWith("element-summary/")
           ? await enqueueElementSummaryRequest(request)
-          : await request();
+          : isEntryPicksRequest
+            ? await enqueueEntryEventRequest(request)
+            : await request();
 
         if (!response.ok) {
           throw createApiError(
@@ -112,6 +130,17 @@ export function getBootstrap(): Promise<Bootstrap> {
   });
 }
 
+export function getFixtures(): Promise<Fixture[]> {
+  return requestFplApi({
+    path: "fixtures/",
+    cacheKey: JSON.stringify(["fixtures", FIXTURES_REVALIDATE_SECONDS]),
+    cacheTags: [createCacheKey("fixtures")],
+    context: "Failed to fetch fixtures",
+    logMessage: "[🗓 getFixtures]",
+    revalidateSeconds: FIXTURES_REVALIDATE_SECONDS,
+  });
+}
+
 export function getLive({ eventId }: { eventId: number }): Promise<Live> {
   return requestFplApi({
     path: `event/${eventId}/live/`,
@@ -119,6 +148,7 @@ export function getLive({ eventId }: { eventId: number }): Promise<Live> {
     cacheTags: [createCacheKey("live", eventId.toString())],
     context: `Failed to fetch live data for event ${eventId}`,
     logMessage: `[🚀 getLive] Event ID: ${eventId}`,
+    revalidateSeconds: LIVE_REVALIDATE_SECONDS,
   });
 }
 
@@ -142,6 +172,21 @@ export function getEntryEvent({
     ],
     context: `Failed to fetch entry picks for entry ${entryId}, event ${eventId}`,
     logMessage: `[🎯 getEntryEvent] Entry ID: ${entryId}, Event ID: ${eventId}`,
+  });
+}
+
+export function getEntryHistory({
+  entryId,
+}: {
+  entryId: number;
+}): Promise<EntryHistory> {
+  return requestFplApi({
+    path: `entry/${entryId}/history/`,
+    cacheKey: JSON.stringify(["entryHistory", entryId]),
+    cacheTags: [createCacheKey("entry-history", entryId.toString())],
+    context: `Failed to fetch entry history for entry ${entryId}`,
+    logMessage: `[📈 getEntryHistory] Entry ID: ${entryId}`,
+    revalidateSeconds: BOOTSTRAP_REVALIDATE_SECONDS,
   });
 }
 
