@@ -56,7 +56,7 @@ export function ManagerSquad({ players }: { players: TeamPlayer[] }) {
 
   return (
     <Card className="overflow-hidden gap-0 rounded-[18px] border-border bg-card p-0">
-      <Accordion type="multiple" defaultValue={["forwards"]} className="w-full">
+      <Accordion type="multiple" className="w-full">
         {sections.map((section) => (
           <ManagerSquadSection key={section.value} section={section} />
         ))}

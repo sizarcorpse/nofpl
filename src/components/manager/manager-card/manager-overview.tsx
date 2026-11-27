@@ -83,7 +83,7 @@ export function ManagerOverview({
         </div>
 
         <div className="flex min-h-[110px] w-[88px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[17px] border border-primary/15 bg-muted text-card-foreground">
-          <span className="text-[34px] font-black leading-none tracking-[-0.07em] text-primary">
+          <span className="text-3xl font-bold leading-none tracking-[-0.07em] text-primary">
             #{manager.league_entry_rank}
           </span>
           <span className="text-[8px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
