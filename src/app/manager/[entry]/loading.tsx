@@ -4,11 +4,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import Header from "@/components/header/header";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ManagerLoading() {
   return (
     <div aria-busy="true" className="w-full max-w-7xl space-y-4">
+      <Header />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Card className="gap-4">
           <CardHeader>

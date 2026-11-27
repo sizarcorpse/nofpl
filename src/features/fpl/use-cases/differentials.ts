@@ -123,9 +123,14 @@ export interface MyDifferential extends DifferentialPlayerAnalysis {
   reason: string;
 }
 
+export interface DifferentialOwner {
+  owner: string | null;
+  ownerId: number;
+}
+
 export interface BestDifferential extends DifferentialPlayerAnalysis {
   rank: number;
-  ownedBy: string[];
+  ownedBy: DifferentialOwner[];
   score: number | null;
   labels: string[];
   reason: string;
@@ -211,7 +216,7 @@ function sumComplete(values: Array<number | null>): number | null {
     return null;
   }
 
-  return values.reduce((total, value) => total + (value ?? 0), 0);
+  return values.reduce<number>((total, value) => total + (value ?? 0), 0);
 }
 
 function average(values: number[]): number | null {
@@ -1162,7 +1167,6 @@ function buildPlayerAnalysis({
       sameOpponentNote: null,
     },
     element,
-    teamId,
     positionKey,
     nextGameweekFixtures,
     matchSamples,
@@ -1446,9 +1450,9 @@ function scoreCandidates(players: WorkingPlayer[]): void {
 function getPlayerNameForOwner(
   managerId: number,
   managersById: Map<number, ClassicLeagueEntry>
-): string {
+): string | null {
   const manager = managersById.get(managerId);
-  return manager ? getManagerName(manager) : "Not available from API";
+  return manager ? getText(manager.player_name) : null;
 }
 
 function formatMetric(value: number | null, digits = 1): string {
@@ -1939,7 +1943,10 @@ export async function getLeagueDifferentialsUseCase({
       const ownedBy = Array.from(owners)
         .filter((ownerId) => ownerId !== entryId)
         .sort((left, right) => left - right)
-        .map((ownerId) => getPlayerNameForOwner(ownerId, managersById));
+        .map((ownerId) => ({
+          owner: getPlayerNameForOwner(ownerId, managersById),
+          ownerId,
+        }));
 
       return {
         ...player,

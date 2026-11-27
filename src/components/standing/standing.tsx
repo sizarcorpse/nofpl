@@ -215,14 +215,17 @@ export default function Standing({
                       </div>
                     </th>
                     <td className="min-w-0 px-2 py-[9px]">
-                      <div className="flex min-w-0 flex-col gap-[3px]">
+                      <Link
+                        href={`/manager/${entry.entry}`}
+                        className="flex min-w-0 flex-col gap-[3px] rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                      >
                         <strong className="truncate text-[10px] font-bold tracking-[-0.015em]">
                           {entry.entry_name}
                         </strong>
                         <span className="truncate text-[8px] font-semibold tracking-[0.025em] text-muted-foreground">
                           {entry.player_name}
                         </span>
-                      </div>
+                      </Link>
                     </td>
                     <td className="px-2 py-[9px] text-right text-[10px] font-bold tabular-nums text-muted-foreground">
                       {entry.event_total.toLocaleString("en-GB")}

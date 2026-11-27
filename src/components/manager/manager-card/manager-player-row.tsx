@@ -34,7 +34,7 @@ export function ManagerPlayerRow({
       />
 
       <span className="flex min-w-0 flex-col gap-[3px]">
-        <span className="truncate text-[10px] font-[720] tracking-[-0.015em] text-card-foreground">
+        <span className="truncate text-[11px] font-[720] tracking-[-0.015em] text-card-foreground">
           {player.first_name} {player.second_name}
         </span>
         <span className="flex min-w-0 items-center gap-[5px] overflow-hidden whitespace-nowrap text-[8px] text-muted-foreground">

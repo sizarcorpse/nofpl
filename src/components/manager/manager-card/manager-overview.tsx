@@ -94,9 +94,6 @@ export function ManagerOverview({
               ? UNAVAILABLE
               : `#${manager.league_entry_rank}`}
           </span>
-          <span className="text-[8px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
-            Current league rank
-          </span>
         </div>
       </div>
 

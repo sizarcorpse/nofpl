@@ -211,7 +211,10 @@ function average(values: Array<number | null>): number | null {
 }
 
 function sum(values: Array<number | null>): number {
-  return values.reduce((total, value) => total ? total + (value ?? 0) : (value ?? 0), 0);
+  return values.reduce<number>(
+    (total, value) => (total ? total + (value ?? 0) : (value ?? 0)),
+    0
+  );
 }
 
 function getPositionKey(

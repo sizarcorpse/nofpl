@@ -1,3 +1,4 @@
+import Header from "@/components/header/header";
 import { ManagerOverview } from "@/components/manager/manager-card/manager-overview";
 import { ManagerSquad } from "@/components/manager/manager-card/manager-squad";
 import { ManagerDifferentials } from "@/components/manager/manager-differentials";
@@ -50,13 +51,14 @@ export default async function ManagerPage({
   });
 
   return (
-    <div className="w-full max-w-7xl space-y-4">
+    <div className="w-full max-w-384 space-y-4">
+      <Header />
       <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <ManagerOverview manager={data.manager} players={data.currentSquad} />
         <ManagerHistory history={data.managerHistory} />
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)]">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.32fr)]">
         <section className="min-w-0 space-y-2">
           <h2 className="px-1 text-xs font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
             Current Squad

@@ -1,4 +1,9 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -9,18 +14,16 @@ import {
 } from "@/components/ui/card";
 import type {
   BestDifferential,
+  DifferentialOwner,
   DifferentialPlayerAnalysis,
   DifferentialReport,
   FixtureSummary,
   MyDifferential,
   PointSourceTotals,
 } from "@/features/fpl/use-cases/differentials";
-import {
-  Minus,
-  TrendingDown,
-  TrendingUp,
-} from "lucide-react";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 const UNAVAILABLE = "N/A";
@@ -63,15 +66,58 @@ function formatLast3Average(player: DifferentialPlayerAnalysis): string {
   return `${player.last3Average.toFixed(1)} over ${player.last3PlayedMatches} ${unit}`;
 }
 
-function formatPointSources(sources: PointSourceTotals): string {
-  return [
-    `Goals ${formatValue(sources.goals, 0)}`,
-    `Assists ${formatValue(sources.assists, 0)}`,
-    `Clean sheets ${formatValue(sources.cleanSheets, 0)}`,
-    `Bonus ${formatValue(sources.bonus, 0)}`,
-    `Saves ${formatValue(sources.saves, 0)}`,
-    `Appearance ${formatValue(sources.appearance, 0)}`,
-  ].join("; ");
+interface MetricGridItem {
+  label: string;
+  value: ReactNode;
+}
+
+function MetricGrid({
+  ariaLabel,
+  items,
+}: {
+  ariaLabel: string;
+  items: MetricGridItem[];
+}) {
+  return (
+    <dl aria-label={ariaLabel} className="grid grid-cols-3 gap-y-2">
+      {items.map((item, index) => (
+        <div
+          key={item.label}
+          className={`flex min-w-0 flex-col items-center gap-1 px-1 ${
+            (index + 1) % 3 === 0 || index === items.length - 1
+              ? ""
+              : "border-r border-border"
+          }`}
+        >
+          <dt className="max-w-full truncate text-center text-[8px] uppercase font-bold tracking-[0.06em] text-muted-foreground">
+            {item.label}
+          </dt>
+          <dd className="min-w-0 max-w-full break-words text-center text-[10px] font-bold leading-3 tabular-nums">
+            {item.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function formatPointSources(sources: PointSourceTotals): ReactNode {
+  return (
+    <MetricGrid
+      ariaLabel="Point sources (points)"
+      items={[
+        { label: "Goals", value: formatValue(sources.goals, 0) },
+        { label: "Assists", value: formatValue(sources.assists, 0) },
+        {
+          label: "Clean sheets",
+          value: formatValue(sources.cleanSheets, 0),
+        },
+        { label: "Bonus", value: formatValue(sources.bonus, 0) },
+        { label: "Saves", value: formatValue(sources.saves, 0) },
+        { label: "Appearance", value: formatValue(sources.appearance, 0) },
+      ]}
+    />
+  );
 }
 
 function formatPointSourceFlag(player: DifferentialPlayerAnalysis): string {
@@ -82,46 +128,88 @@ function formatPointSourceFlag(player: DifferentialPlayerAnalysis): string {
   return `Spike: ${(player.spikeShare * 100).toFixed(0)}% from one event`;
 }
 
-function formatConsistency(player: DifferentialPlayerAnalysis): string {
-  if (
-    player.consistency.fivePlus === null ||
-    player.consistency.twoOrFewer === null ||
-    player.consistency.sample === null
-  ) {
-    return UNAVAILABLE;
-  }
-
-  return `5+ points: ${player.consistency.fivePlus}; 2 or fewer: ${player.consistency.twoOrFewer} / ${player.consistency.sample} ${player.consistency.unit}`;
+function formatConsistency(player: DifferentialPlayerAnalysis): ReactNode {
+  return (
+    <MetricGrid
+      ariaLabel="Consistency"
+      items={[
+        {
+          label: "5+ points",
+          value: formatValue(player.consistency.fivePlus, 0),
+        },
+        {
+          label: "2 or fewer",
+          value: formatValue(player.consistency.twoOrFewer, 0),
+        },
+        {
+          label: "Sample",
+          value:
+            player.consistency.sample === null
+              ? UNAVAILABLE
+              : `${player.consistency.sample} ${shortenUnavailable(player.consistency.unit)}`,
+        },
+      ]}
+    />
+  );
 }
 
 function formatStartsAndRotation(
-  player: DifferentialPlayerAnalysis
-): string {
-  if (player.starts === null || player.scheduledMatches === null) {
-    return UNAVAILABLE;
-  }
+  player: DifferentialPlayerAnalysis,
+): ReactNode {
+  const rotation =
+    player.rotationRisk === "Moderate"
+      ? "Mid"
+      : player.rotationRisk === "Limited data"
+        ? UNAVAILABLE
+        : player.rotationRisk;
 
-  const substitutions =
-    player.subAppearances === null
-      ? UNAVAILABLE
-      : `${player.subAppearances} sub appearances`;
-
-  return `${player.starts}/${player.scheduledMatches} starts; ${substitutions}; ${player.rotationRisk} rotation risk`;
+  return (
+    <MetricGrid
+      ariaLabel="Starts, substitutions, and rotation"
+      items={[
+        {
+          label: "Starts",
+          value:
+            player.starts === null || player.scheduledMatches === null
+              ? UNAVAILABLE
+              : `${player.starts}/${player.scheduledMatches}`,
+        },
+        {
+          label: "Subs",
+          value: formatValue(player.subAppearances, 0),
+        },
+        { label: "Rotation", value: rotation },
+      ]}
+    />
+  );
 }
 
-function formatUnderlying(player: DifferentialPlayerAnalysis): string {
-  if (
+function formatUnderlying(player: DifferentialPlayerAnalysis): ReactNode {
+  const hasUnderlyingData = !(
     player.xGPerGame === null &&
     player.xAPerGame === null &&
     player.xGIPerGame === null &&
     player.threatPerGame === null
-  ) {
-    return player.regression === "Not applicable"
+  );
+  const regression =
+    !hasUnderlyingData && player.regression === "Not applicable"
       ? "No attacking xG signal for this position"
-      : "no xG data";
-  }
+      : !hasUnderlyingData
+        ? "no xG data"
+        : shortenUnavailable(player.regression);
 
-  return `xG ${formatValue(player.xGPerGame, 2)}; xA ${formatValue(player.xAPerGame, 2)}; xGI ${formatValue(player.xGIPerGame, 2)}; threat ${formatValue(player.threatPerGame)}; ${player.regression}`;
+  return (
+    <MetricGrid
+      ariaLabel="Underlying data and regression"
+      items={[
+        { label: "xG / game", value: formatValue(player.xGPerGame, 2) },
+        { label: "xA / game", value: formatValue(player.xAPerGame, 2) },
+        { label: "xGI / game", value: formatValue(player.xGIPerGame, 2) },
+        { label: "Threat / game", value: formatValue(player.threatPerGame) },
+        { label: "Regression", value: regression },
+      ]}
+    />
+  );
 }
 
 function formatFixture(fixture: FixtureSummary): string {
@@ -165,8 +253,43 @@ function formatFixtureRun(player: DifferentialPlayerAnalysis): ReactNode {
   );
 }
 
-function formatPrediction(player: DifferentialPlayerAnalysis): string {
-  return `Floor ${formatValue(player.prediction.floor)} · Likely ${formatValue(player.prediction.likely)} · Ceiling ${formatValue(player.prediction.ceiling)}`;
+function formatPrediction(player: DifferentialPlayerAnalysis): ReactNode {
+  return (
+    <MetricGrid
+      ariaLabel="Prediction"
+      items={[
+        { label: "Floor", value: formatValue(player.prediction.floor) },
+        { label: "Likely", value: formatValue(player.prediction.likely) },
+        { label: "Ceiling", value: formatValue(player.prediction.ceiling) },
+      ]}
+    />
+  );
+}
+
+function formatOwners(owners: DifferentialOwner[]): ReactNode {
+  if (owners.length === 0) {
+    return "None";
+  }
+
+  return (
+    <span>
+      {owners.map(({ owner, ownerId }, index) => (
+        <span key={ownerId}>
+          {index > 0 && ", "}
+          {owner ? (
+            <Link
+              href={`/manager/${ownerId}`}
+              className="text-primary underline-offset-2 hover:underline"
+            >
+              {shortenUnavailable(owner)}
+            </Link>
+          ) : (
+            UNAVAILABLE
+          )}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 function GameweekStatGrid({
@@ -179,32 +302,22 @@ function GameweekStatGrid({
   unit: "pts" | "min";
 }) {
   return (
-    <dl
-      aria-label={unit === "min" ? "Minutes by gameweek" : "Points by gameweek"}
-      className="grid grid-cols-3"
-    >
-      {gameweekIds.map((gameweekId, index) => {
+    <MetricGrid
+      ariaLabel={unit === "min" ? "Minutes by gameweek" : "Points by gameweek"}
+      items={gameweekIds.map((gameweekId, index) => {
         const value = values[index] ?? null;
 
-        return (
-          <div
-            key={gameweekId}
-            className="flex min-w-0 flex-col items-center gap-1 border-r border-border px-1 last:border-r-0"
-          >
-            <dt className="truncate text-[8px] font-bold tracking-[0.06em] text-muted-foreground">
-              GW {gameweekId}
-            </dt>
-            <dd className="truncate text-[10px] font-bold leading-3 tabular-nums">
-              {value === null
-                ? UNAVAILABLE
-                : unit === "min"
-                  ? `${value} min`
-                  : value}
-            </dd>
-          </div>
-        );
+        return {
+          label: `GW ${gameweekId}`,
+          value:
+            value === null
+              ? UNAVAILABLE
+              : unit === "min"
+                ? `${value} min`
+                : value,
+        };
       })}
-    </dl>
+    />
   );
 }
 
@@ -225,7 +338,7 @@ function TrendIndicator({ player }: { player: DifferentialPlayerAnalysis }) {
   return (
     <span
       aria-label={`Trend: ${player.trend}`}
-      className={`inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold ${color}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold ${color}`}
       title={`Trend: ${player.trend}`}
     >
       <Icon aria-hidden="true" className="size-4" />
@@ -240,12 +353,12 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
       {items.map((item) => (
         <div
           key={item.label}
-          className="grid grid-cols-2 items-start gap-3 px-3 py-2.5"
+          className="grid grid-cols-1 items-start gap-3 px-3 py-2.5 xl:grid-cols-2"
         >
           <dt className="min-w-0 text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
             {item.label}
           </dt>
-          <dd className="min-w-0 break-words text-xs font-medium leading-relaxed text-card-foreground">
+          <dd className="min-w-0 break-words text-[11px] font-medium leading-relaxed text-card-foreground">
             {item.value}
           </dd>
         </div>
@@ -273,14 +386,14 @@ function PlayerTrigger({
           ?
         </span>
       ) : (
-        <span className="relative block size-9 shrink-0 overflow-hidden rounded-full border border-border bg-muted">
+        <span className="relative block  shrink-0 overflow-hidden ">
           <Image
             src={`https://resources.premierleague.com/premierleague25/photos/players/110x140/${player.playerCode}.png`}
             alt={formatText(player.name)}
-            width={36}
-            height={46}
+            width={46}
+            height={56}
             unoptimized
-            className="size-full object-cover object-top"
+            className="size-full object-contain object-top"
           />
         </span>
       )}
@@ -292,7 +405,7 @@ function PlayerTrigger({
               #{rank}
             </span>
           )}
-          <span className="truncate text-sm font-bold text-card-foreground">
+          <span className="truncate text-[11px] font-bold text-card-foreground">
             {formatText(player.name)}
           </span>
         </span>
@@ -325,7 +438,7 @@ function PlayerTrigger({
           <span className="text-[8px] font-bold uppercase tracking-wide text-muted-foreground">
             Last-3 total
           </span>
-          <span className="text-sm font-extrabold tabular-nums text-card-foreground">
+          <span className="text-xs font-extrabold tabular-nums text-card-foreground">
             {formatPoints(player.last3Total)}
           </span>
         </span>
@@ -345,16 +458,15 @@ function StatusNote({ data }: { data: DifferentialReport }) {
       role="status"
       className="rounded-lg border border-border bg-muted/50 px-4 py-3 text-xs text-muted-foreground"
     >
-      Skipped picks for {data.skippedManagers.map(shortenUnavailable).join(", ")} after 3 retries on
-      HTTP 429. League ownership counts are known for{" "}
+      Skipped picks for{" "}
+      {data.skippedManagers.map(shortenUnavailable).join(", ")} after 3 retries
+      on HTTP 429. League ownership counts are known for{" "}
       {data.successfulManagerCount} of {data.managerCount} managers.
     </p>
   );
 }
 
-function getAvailabilityDetails(
-  player: DifferentialPlayerAnalysis
-): string {
+function getAvailabilityDetails(player: DifferentialPlayerAnalysis): string {
   const chance =
     player.availability.chanceOfPlaying === null
       ? `Chance of playing: ${UNAVAILABLE}`
@@ -367,11 +479,14 @@ function getAvailabilityDetails(
 
 function getMyPlayerDetails(
   player: MyDifferential,
-  gameweekIds: number[]
+  gameweekIds: number[],
 ): DetailItem[] {
   return [
     { label: "League owners", value: String(player.leagueOwners) },
-    { label: "Starter / bench", value: shortenUnavailable(player.starterBench) },
+    {
+      label: "Starter / bench",
+      value: shortenUnavailable(player.starterBench),
+    },
     { label: "Price", value: formatPrice(player.price) },
     {
       label: "Gameweek points",
@@ -438,7 +553,7 @@ function getMyPlayerDetails(
 
 function getBestPlayerDetails(
   player: BestDifferential,
-  gameweekIds: number[]
+  gameweekIds: number[],
 ): DetailItem[] {
   return [
     { label: "Rank", value: `#${player.rank}` },
@@ -447,12 +562,7 @@ function getBestPlayerDetails(
       value: player.score === null ? UNAVAILABLE : player.score.toFixed(2),
     },
     { label: "Price", value: formatPrice(player.price) },
-    {
-      label: "Owned by",
-      value: player.ownedBy.length
-        ? player.ownedBy.map(shortenUnavailable).join(", ")
-        : "None",
-    },
+    { label: "Owned by", value: formatOwners(player.ownedBy) },
     {
       label: "Gameweek points",
       value: (
@@ -552,11 +662,7 @@ function BestDifferentialItem({
   );
 }
 
-export function ManagerDifferentials({
-  data,
-}: {
-  data: DifferentialReport;
-}) {
+export function ManagerDifferentials({ data }: { data: DifferentialReport }) {
   const hasSkippedManagers = data.skippedManagers.length > 0;
   const groupAEmptyMessage = data.viewedManagerPicksAvailable
     ? "No owned players meet the ownership threshold."
@@ -566,25 +672,22 @@ export function ManagerDifferentials({
     : "Viewed manager picks are unavailable after HTTP 429 retries.";
 
   return (
-    <div className="min-w-0 space-y-4">
-      <p className="text-[10px] leading-relaxed text-muted-foreground">
-        Data snapshot generated (UTC): {data.dataTimestamp}
-        {" · "}Gameweeks used:{" "}
-        {data.gameweekIds.map((gameweekId) => `GW ${gameweekId}`).join(", ")}
-        {" · "}Next gameweek: {data.nextGameweekId ?? UNAVAILABLE}
-      </p>
+    <div className="min-w-0 space-y-4 ">
+      <h2 className="px-1 text-xs font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+        Differentials
+      </h2>
 
       {hasSkippedManagers && <StatusNote data={data} />}
 
       <Card className="w-full gap-0 rounded-[20px] border-border/70 bg-card">
-        <CardHeader className="px-4 pb-3 pt-4">
+        <CardHeader className="px-4 pb-3 pt-0">
           <CardTitle className="text-sm font-bold tracking-tight">
-            My Differentials (Group A)
+            My Differentials
           </CardTitle>
-          <CardDescription className="text-xs">
+          {/* <CardDescription className="text-xs">
             Owned by the viewed manager and at most {data.maxOtherManagers}{" "}
             other league managers.
-          </CardDescription>
+          </CardDescription> */}
         </CardHeader>
         <CardContent className="px-3 pb-3 pt-0">
           {data.viewedManagerPicksAvailable &&
@@ -607,15 +710,15 @@ export function ManagerDifferentials({
       </Card>
 
       <Card className="w-full gap-0 rounded-[20px] border-border/70 bg-card">
-        <CardHeader className="px-4 pb-3 pt-4">
+        <CardHeader className="px-4 pb-3 pt-0">
           <CardTitle className="text-sm font-bold tracking-tight">
-            Best Differentials I Do Not Have (Group B)
+            Rival Differentials
           </CardTitle>
-          <CardDescription className="text-xs">
+          {/* <CardDescription className="text-xs">
             Top 10 by weighted 0–1 score: predicted points 35%, last-3 average
             25%, fixture run 15%, minutes security 15%, underlying safety 10%.
             Missing score inputs are excluded and remaining weights rescaled.
-          </CardDescription>
+          </CardDescription> */}
         </CardHeader>
         <CardContent className="px-3 pb-3 pt-0">
           {data.viewedManagerPicksAvailable &&
