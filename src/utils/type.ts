@@ -49,6 +49,13 @@ export interface Bootstrap {
   // teams: Team[];
   // total_players: number;
 }
+
+export interface PriceChangeProjection {
+  offset: number;
+  projected_percent: string;
+  likelihood: number;
+}
+
 export interface Element {
   assists: number;
   bonus: number;
@@ -96,6 +103,8 @@ export interface Element {
   penalties_text: string;
   photo: string;
   points_per_game: string;
+  price_change_percent: string;
+  price_change_projections: PriceChangeProjection[];
   red_cards: number;
   saves: number;
   second_name: string;
@@ -118,6 +127,20 @@ export interface Element {
   web_name: string;
   yellow_cards: number;
 }
+
+export type PriceChangePlayer = Pick<
+  Element,
+  | "id"
+  | "code"
+  | "web_name"
+  | "team"
+  | "element_type"
+  | "now_cost"
+  | "cost_change_event"
+  | "price_change_percent"
+  | "price_change_projections"
+>;
+
 export interface Event {
   average_entry_score: number;
   // chip_plays: EventChipPlay[];

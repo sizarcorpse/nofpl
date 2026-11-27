@@ -12,6 +12,7 @@ import { FPL_API_BASE_URL } from "./endpoints";
 import { createApiError, isApiError } from "./errors";
 
 const CACHE_REVALIDATE_SECONDS = 60 * 60 * 2;
+const BOOTSTRAP_REVALIDATE_SECONDS = 60 * 15;
 const REFRESH_CACHE_TAG = "refresh-on-demand";
 
 type FplRequestOptions = {
@@ -20,6 +21,7 @@ type FplRequestOptions = {
   cacheTags: string[];
   context: string;
   logMessage: string;
+  revalidateSeconds?: number;
 };
 
 async function requestFplApi<T>({
@@ -28,6 +30,7 @@ async function requestFplApi<T>({
   cacheTags,
   context,
   logMessage,
+  revalidateSeconds = CACHE_REVALIDATE_SECONDS,
 }: FplRequestOptions): Promise<T> {
   try {
     return await cache(
@@ -47,7 +50,7 @@ async function requestFplApi<T>({
       },
       [cacheKey],
       {
-        revalidate: CACHE_REVALIDATE_SECONDS,
+        revalidate: revalidateSeconds,
         tags: [...cacheTags, REFRESH_CACHE_TAG],
       }
     )();
@@ -63,10 +66,11 @@ async function requestFplApi<T>({
 export function getBootstrap(): Promise<Bootstrap> {
   return requestFplApi({
     path: "bootstrap-static/",
-    cacheKey: JSON.stringify("bootstrap"),
+    cacheKey: JSON.stringify(["bootstrap", BOOTSTRAP_REVALIDATE_SECONDS]),
     cacheTags: [createCacheKey("bootstrap")],
     context: "Failed to fetch bootstrap data",
     logMessage: "[🦠 getBootstrap]",
+    revalidateSeconds: BOOTSTRAP_REVALIDATE_SECONDS,
   });
 }
 

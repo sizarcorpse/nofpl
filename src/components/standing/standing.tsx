@@ -116,12 +116,12 @@ export default function Standing({
               <p className="text-[8px] font-extrabold uppercase tracking-[0.14em] text-primary">
                 Fantasy Premier League
               </p>
-              <h1
+              <h2
                 id="league-standings-title"
                 className="mt-[5px] truncate text-[18px] font-bold leading-[1.08] tracking-[-0.055em]"
               >
                 League Standings
-              </h1>
+              </h2>
               <p className="mt-[6px] text-[9px] font-semibold tracking-[0.025em] text-muted-foreground">
                 League rank, gameweek points and total points
               </p>
