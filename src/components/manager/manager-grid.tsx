@@ -19,7 +19,7 @@ const ManagerGrid = (props: ManagerGridProps) => {
 
   return (
     <Masonry
-      className="w-full max-w-full md:max-w-3xl  lg:max-w-6xl xl:max-w-384"
+      className="w-full max-w-full md:max-w-3xl lg:max-w-6xl xl:max-w-384"
       items={teams}
       config={MASONRY_CONFIG}
       render={(team) => <Manager key={team.manager.entry} team={team} />}
