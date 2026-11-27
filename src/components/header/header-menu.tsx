@@ -10,6 +10,12 @@ const HeaderMenu = () => {
         Home
       </Link>
       <Link
+        href="/analytic"
+        className="text-xs text-foreground/50 p-0 hover:text-foreground"
+      >
+        Analytics
+      </Link>
+      <Link
         href="/players"
         className="text-xs text-foreground/50 p-0 hover:text-foreground"
       >

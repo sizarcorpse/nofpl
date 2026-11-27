@@ -38,7 +38,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <div className="flex min-h-screen items-stretch justify-stretch bg-background">
-              <main className="flex min-h-screen min-w-full flex-col items-center justify-stretch py-32 px-4 gap-4 sm:px-8 sm:gap-8">
+              <main className="flex min-h-screen min-w-full flex-col items-center justify-stretch py-32 px-1 gap-4 sm:px-8 sm:gap-8">
                 {children}
               </main>
             </div>

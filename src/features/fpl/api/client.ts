@@ -14,6 +14,11 @@ import { createApiError, isApiError } from "./errors";
 const CACHE_REVALIDATE_SECONDS = 60 * 60 * 2;
 const BOOTSTRAP_REVALIDATE_SECONDS = 60 * 15;
 const REFRESH_CACHE_TAG = "refresh-on-demand";
+const ELEMENT_SUMMARY_MIN_INTERVAL_MS = 1000;
+const USER_AGENT = "Mozilla/5.0 (compatible; FPL-Players/1.0)";
+
+let elementSummaryRequestQueue: Promise<void> = Promise.resolve();
+let lastElementSummaryRequestAt = 0;
 
 type FplRequestOptions = {
   path: string;
@@ -23,6 +28,33 @@ type FplRequestOptions = {
   logMessage: string;
   revalidateSeconds?: number;
 };
+
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function enqueueElementSummaryRequest<T>(
+  request: () => Promise<T>
+): Promise<T> {
+  const queuedRequest = elementSummaryRequestQueue.then(async () => {
+    if (lastElementSummaryRequestAt > 0) {
+      await delay(ELEMENT_SUMMARY_MIN_INTERVAL_MS);
+    }
+
+    try {
+      return await request();
+    } finally {
+      lastElementSummaryRequestAt = Date.now();
+    }
+  });
+
+  elementSummaryRequestQueue = queuedRequest.then(
+    () => undefined,
+    () => undefined
+  );
+
+  return queuedRequest;
+}
 
 async function requestFplApi<T>({
   path,
@@ -35,7 +67,13 @@ async function requestFplApi<T>({
   try {
     return await cache(
       async () => {
-        const response = await fetch(`${FPL_API_BASE_URL}/${path}`);
+        const request = () =>
+          fetch(`${FPL_API_BASE_URL}/${path}`, {
+            headers: { "User-Agent": USER_AGENT },
+          });
+        const response = path.startsWith("element-summary/")
+          ? await enqueueElementSummaryRequest(request)
+          : await request();
 
         if (!response.ok) {
           throw createApiError(

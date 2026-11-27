@@ -40,14 +40,30 @@ export interface LiveElementStats {
 }
 
 export interface Bootstrap {
-  // element_stats: ElementStats[];
-  // element_types: ElementTypes[];
   elements: Element[];
   events: Event[];
-  // game_settings: GameSettings;
-  // phases: Phase[];
-  // teams: Team[];
+  element_types: ElementType[];
+  teams: FplTeam[];
   // total_players: number;
+}
+
+export interface ElementType {
+  id: number;
+  singular_name: string;
+  singular_name_short: string;
+}
+
+export interface FplTeam {
+  id: number;
+  name: string;
+  short_name: string;
+  strength: number;
+  strength_overall_home: number;
+  strength_overall_away: number;
+  strength_attack_home: number;
+  strength_attack_away: number;
+  strength_defence_home: number;
+  strength_defence_away: number;
 }
 
 export interface PriceChangeProjection {
@@ -111,7 +127,7 @@ export interface Element {
   selected_by_percent: string;
   special: boolean;
   squad_number: number | null;
-  // status: ElementStatus;
+  status: string;
   team_code: number;
   team: number;
   threat: string;
@@ -225,7 +241,32 @@ export interface ElementSummary {
   id: number;
   fixtures: ElementSummaryUpcomingFixture[];
   history: ElementSummaryFixture[];
-  // history_past: ElementSummarySeason[];
+  history_past?: ElementSummaryPastSeason[];
+}
+
+export interface ElementSummaryPastSeason {
+  assists: number;
+  bonus: number;
+  bps: number;
+  clean_sheets: number;
+  creativity: string;
+  element_code: number;
+  end_cost: number;
+  goals_conceded: number;
+  goals_scored: number;
+  ict_index: string;
+  influence: string;
+  minutes: number;
+  own_goals: number;
+  penalties_missed: number;
+  penalties_saved: number;
+  red_cards: number;
+  saves: number;
+  season_name: string;
+  start_cost: number;
+  threat: string;
+  total_points: number;
+  yellow_cards: number;
 }
 export interface ElementSummaryUpcomingFixture {
   code: number;
@@ -285,6 +326,8 @@ export interface ElementSummaryFixture {
   expected_assists: string;
   expected_goal_involvements: string;
   expected_goals_conceded: string;
+  shots?: number;
+  shots_in_box?: number;
 }
 
 export interface LeagueEntryEventHistory
